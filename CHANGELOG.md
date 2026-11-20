@@ -7,33 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [4.0.0] - 2026-11-20
 
-### Removed
-
-<!-- Only relevant for rc0/rc1: 3.4.5 never had these actions. Remove this entry for 4.0.0. -->
-- The selfservice policy actions `enrollSPASS`, `enrollDPW`, `enrollFORWARD`,
-  `enrollRADIUS` and `enrollREMOTE` were added by mistake in 4.0.0-rc0 and are
-  removed again. The selfservice can not enroll these token types, but
-  `/userservice/enroll` accepted them; with `enrollSPASS` a user could enroll a
-  static password token and log in with the PIN alone. Policies using these
-  actions can no longer be saved.
-
 ### Changed
 
 - The token info column (`Token.LinOtpTokenInfo`) is no longer limited to 2000
   characters. The database migration changes its type in place
   (`ALTER TABLE`), so the database user used for `linotp init database` needs
   the permission to alter tables.
-
-### Fixed
-
-- Policies `maxtoken` and `maxtoken<TYPE>` no longer refuse the pairing of a pending FIDO2 token
-  via `/userservice/fido2_activate_begin`, `/userservice/fido2_activate_finish` or the second
-  `/admin/init` call, as the token was already counted at enrollment
-- FIDO2 enrollment no longer fails with authenticators that send a large
-  attestation certificate (e.g. Windows Hello / TPM), which exceeded the size
-  of the token info column.
-- FIDO2: a signature counter of 0 after a counter > 0 is now detected as a
-  cloned authenticator and the token is deactivated.
 
 ### Added
 
