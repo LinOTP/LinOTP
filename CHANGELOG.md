@@ -207,7 +207,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - timestamp rounding error in challenge signature verifcation when running LinOTP against MySQL 8 database
 
-## [3.4.1-1] - 2025-03-05
+## [3.4.2-1] - 2025-03-05
 
 ### Fixed
 
