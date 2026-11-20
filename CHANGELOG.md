@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [4.0.0-rc2] - 2026-11-13
+## [4.0.0] - 2026-11-20
 
 ### Removed
 
@@ -16,8 +16,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `/userservice/enroll` accepted them; with `enrollSPASS` a user could enroll a
   static password token and log in with the PIN alone. Policies using these
   actions can no longer be saved.
-
-## [4.0.0-rc1] - 2026-11-03
 
 ### Changed
 
@@ -36,8 +34,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of the token info column.
 - FIDO2: a signature counter of 0 after a counter > 0 is now detected as a
   cloned authenticator and the token is deactivated.
-
-## [4.0.0-rc0] - 2026-10-09
 
 ### Added
 
