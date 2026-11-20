@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [4.0.0] - 2026-11-20
 
+### Upgrade notes
+
+Check these points before upgrading from 3.4. The entries below describe each change in detail.
+
+- The database user used for `linotp init database` needs the permission to alter tables, as the
+  migration changes the type of the token info column.
+- Mount the email templates to `/custom-templates/mailtemplates`. Templates in
+  `/etc/linotp/custom-templates/mailtemplates` are no longer found.
+- Copy the certificate and key files of the push, SMS and voice providers to `/data` and update the
+  provider configuration. Paths to `/etc/linotp` are not migrated.
+- Selfservice login autoassignment needs the new selfservice policy action `mfa_login_autoassign`
+  in addition to the enrollment policy `autoassignment`.
+- The selfservice login policies `mfa_login`, `autoassignment` and `autoenrollment` now apply only
+  within their realm or user scope. Make the policy global if it should apply to everyone.
+- `userservice/context` and `userservice/pre_context` return fewer fields. Check clients that read
+  realm or resolver details from them.
+- The legacy selfservice is removed, with its policies, endpoints and file based imprint.
+- Policies that list removed actions, or that are in the policy scope `ocra` or `ocra2`, fail
+  validation when they are saved again. Clean them up. This only concerns the policy scopes. The
+  ocra2 token type is still supported.
+- The `DEBUG` configuration setting is removed. Use the `FLASK_DEBUG` environment variable instead.
+
 ### Added
 
 - FIDO2/WebAuthn token support for second-factor authentication using hardware security keys (e.g. YubiKey 5, SoloKeys):
