@@ -7,13 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [4.0.0] - 2026-11-20
 
-### Changed
-
-- The token info column (`Token.LinOtpTokenInfo`) is no longer limited to 2000
-  characters. The database migration changes its type in place
-  (`ALTER TABLE`), so the database user used for `linotp init database` needs
-  the permission to alter tables.
-
 ### Added
 
 - FIDO2/WebAuthn token support for second-factor authentication using hardware security keys (e.g. YubiKey 5, SoloKeys):
@@ -101,6 +94,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Certificate and key files of the push, SMS and voice providers belong in `/data`, as `/etc/linotp` is no longer
   used in the container. Paths to `/etc/linotp` in existing provider configurations are not migrated: copy the
   files to `/data` and update the provider configuration.
+- The token info column (`Token.LinOtpTokenInfo`) is no longer limited to 2000
+  characters. The database migration changes its type in place
+  (`ALTER TABLE`), so the database user used for `linotp init database` needs
+  the permission to alter tables.
 
 ### Security
 
