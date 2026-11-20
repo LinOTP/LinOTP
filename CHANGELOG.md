@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Check these points before upgrading from 3.4. The entries below describe each change in detail.
 
+- LinOTP 4.0.0 is only released as a container image. There are no Debian packages for 4.0.0, so an
+  installation from the 3.4 Debian packages has to move to the container. The 3.4 Debian packages
+  stay available and can still be installed.
 - The database user used for `linotp init database` needs the permission to alter tables, as the
   migration changes the type of the token info column.
 - Mount the email templates to `/custom-templates/mailtemplates`. Templates in
@@ -148,6 +151,8 @@ Check these points before upgrading from 3.4. The entries below describe each ch
 
 ### Removed
 
+- Debian packages are no longer built. LinOTP is only released as a container image. The existing
+  3.4 Debian packages stay available.
 - Legacy selfservice user interface removed
 - Selfservice policies removed, as these features are no longer available after the removal of the legacy selfservice: `enrollU2F`, `getotp`, `max_count_dpw`, `max_count_hotp`, `max_count_totp`, `show_landing_page`. An existing policy that lists one of these actions should be cleaned up, as saving it again fails the policy action validation
 - webprovisionGOOGLE and webprovisionGOOGLEtime policies are removed and migrated to enrollHMAC and enrollTOTP respectively
