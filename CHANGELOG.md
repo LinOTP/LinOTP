@@ -19,27 +19,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     given, `tokenissuer=` will be used; if that is not given either, `LinOTP` is
     the default.
   - New configurable enrollment policies for FIDO2 tokens:
-    - `fido2_attestation_conveyance` — controls whether and how the authenticator's
+    - `fido2_attestation_conveyance`: controls whether and how the authenticator's
       attestation statement is conveyed during registration (direct, indirect, none,
       enterprise). Default: direct.
-    - `fido2_user_verification_requirement` — controls whether the authenticator must
+    - `fido2_user_verification_requirement`: controls whether the authenticator must
       verify the user (e.g. via PIN or biometric) during registration (required,
       preferred, discouraged). Default: preferred.
-    - `fido2_resident_key_requirement` — controls whether the authenticator should
+    - `fido2_resident_key_requirement`: controls whether the authenticator should
       create a discoverable credential / passkey (required, preferred, discouraged).
       Default: preferred.
-    - `fido2_authenticator_types` — controls which authenticator types are preferred
+    - `fido2_authenticator_types`: controls which authenticator types are preferred
       and sets the corresponding WebAuthn hints and authenticator attachment
       (client-device, security-key, hybrid). Multiple values can be combined.
-    - `fido2_allowed_authenticators` — limits enrollment to authenticator
+    - `fido2_allowed_authenticators`: limits enrollment to authenticator
       models whose AAGUID is listed in the policy. Multiple AAGUIDs can be
       configured.
   - New configurable authentication policy for FIDO2 tokens:
-    - `fido2_user_verification_requirement` — controls whether the authenticator must
+    - `fido2_user_verification_requirement`: controls whether the authenticator must
       verify the user (e.g. via PIN or biometric) during authentication (required,
       preferred, discouraged). Default: preferred.
   - New configurable authorization policy for FIDO2 tokens:
-    - `fido2_allowed_authenticators` — limits authentication to enrolled
+    - `fido2_allowed_authenticators`: limits authentication to enrolled
       authenticator models whose AAGUID is listed in the policy. Multiple AAGUIDs
       can be configured.
   - FIDO2 token challenge expiration time may be set in the LinOTP web UI as usual.
