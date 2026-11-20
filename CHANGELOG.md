@@ -5,39 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [4.0.0-rc2] - 2026-11-13
+## [4.0.0] - 2026-11-20
 
-### Removed
+### Upgrade notes
 
-<!-- Only relevant for rc0/rc1: 3.4.5 never had these actions. Remove this entry for 4.0.0. -->
-- The selfservice policy actions `enrollSPASS`, `enrollDPW`, `enrollFORWARD`,
-  `enrollRADIUS` and `enrollREMOTE` were added by mistake in 4.0.0-rc0 and are
-  removed again. The selfservice can not enroll these token types, but
-  `/userservice/enroll` accepted them; with `enrollSPASS` a user could enroll a
-  static password token and log in with the PIN alone. Policies using these
-  actions can no longer be saved.
+Check these points before upgrading from 3.4. The entries below describe each change in detail.
 
-## [4.0.0-rc1] - 2026-11-03
-
-### Changed
-
-- The token info column (`Token.LinOtpTokenInfo`) is no longer limited to 2000
-  characters. The database migration changes its type in place
-  (`ALTER TABLE`), so the database user used for `linotp init database` needs
-  the permission to alter tables.
-
-### Fixed
-
-- Policies `maxtoken` and `maxtoken<TYPE>` no longer refuse the pairing of a pending FIDO2 token
-  via `/userservice/fido2_activate_begin`, `/userservice/fido2_activate_finish` or the second
-  `/admin/init` call, as the token was already counted at enrollment
-- FIDO2 enrollment no longer fails with authenticators that send a large
-  attestation certificate (e.g. Windows Hello / TPM), which exceeded the size
-  of the token info column.
-- FIDO2: a signature counter of 0 after a counter > 0 is now detected as a
-  cloned authenticator and the token is deactivated.
-
-## [4.0.0-rc0] - 2026-10-09
+- LinOTP 4.0.0 is only released as a container image. There are no Debian packages for 4.0.0, so an
+  installation from the 3.4 Debian packages has to move to the container. The 3.4 Debian packages
+  stay available and can still be installed.
+- The database user used for `linotp init database` needs the permission to alter tables, as the
+  migration changes the type of the token info column.
+- Mount the email templates to `/custom-templates/mailtemplates`. Templates in
+  `/etc/linotp/custom-templates/mailtemplates` are no longer found.
+- Copy the certificate and key files of the push, SMS and voice providers to `/data` and update the
+  provider configuration. Paths to `/etc/linotp` are not migrated.
+- Selfservice login autoassignment needs the new selfservice policy action `mfa_login_autoassign`
+  in addition to the enrollment policy `autoassignment`.
+- The selfservice login policies `mfa_login`, `autoassignment` and `autoenrollment` now apply only
+  within their realm or user scope. Make the policy global if it should apply to everyone.
+- `userservice/context` and `userservice/pre_context` return fewer fields. Check clients that read
+  realm or resolver details from them.
+- The legacy selfservice is removed, with its policies, endpoints and file based imprint.
+- Policies that list removed actions, or that are in the policy scope `ocra` or `ocra2`, fail
+  validation when they are saved again. Clean them up. This only concerns the policy scopes. The
+  ocra2 token type is still supported.
+- The `DEBUG` configuration setting is removed. Use the `FLASK_DEBUG` environment variable instead.
 
 ### Added
 
@@ -51,27 +44,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     given, `tokenissuer=` will be used; if that is not given either, `LinOTP` is
     the default.
   - New configurable enrollment policies for FIDO2 tokens:
-    - `fido2_attestation_conveyance` — controls whether and how the authenticator's
+    - `fido2_attestation_conveyance`: controls whether and how the authenticator's
       attestation statement is conveyed during registration (direct, indirect, none,
       enterprise). Default: direct.
-    - `fido2_user_verification_requirement` — controls whether the authenticator must
+    - `fido2_user_verification_requirement`: controls whether the authenticator must
       verify the user (e.g. via PIN or biometric) during registration (required,
       preferred, discouraged). Default: preferred.
-    - `fido2_resident_key_requirement` — controls whether the authenticator should
+    - `fido2_resident_key_requirement`: controls whether the authenticator should
       create a discoverable credential / passkey (required, preferred, discouraged).
       Default: preferred.
-    - `fido2_authenticator_types` — controls which authenticator types are preferred
+    - `fido2_authenticator_types`: controls which authenticator types are preferred
       and sets the corresponding WebAuthn hints and authenticator attachment
       (client-device, security-key, hybrid). Multiple values can be combined.
-    - `fido2_allowed_authenticators` — limits enrollment to authenticator
+    - `fido2_allowed_authenticators`: limits enrollment to authenticator
       models whose AAGUID is listed in the policy. Multiple AAGUIDs can be
       configured.
   - New configurable authentication policy for FIDO2 tokens:
-    - `fido2_user_verification_requirement` — controls whether the authenticator must
+    - `fido2_user_verification_requirement`: controls whether the authenticator must
       verify the user (e.g. via PIN or biometric) during authentication (required,
       preferred, discouraged). Default: preferred.
   - New configurable authorization policy for FIDO2 tokens:
-    - `fido2_allowed_authenticators` — limits authentication to enrolled
+    - `fido2_allowed_authenticators`: limits authentication to enrolled
       authenticator models whose AAGUID is listed in the policy. Multiple AAGUIDs
       can be configured.
   - FIDO2 token challenge expiration time may be set in the LinOTP web UI as usual.
@@ -126,6 +119,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Certificate and key files of the push, SMS and voice providers belong in `/data`, as `/etc/linotp` is no longer
   used in the container. Paths to `/etc/linotp` in existing provider configurations are not migrated: copy the
   files to `/data` and update the provider configuration.
+- The token info column (`Token.LinOtpTokenInfo`) is no longer limited to 2000
+  characters. The database migration changes its type in place
+  (`ALTER TABLE`), so the database user used for `linotp init database` needs
+  the permission to alter tables.
 
 ### Security
 
@@ -154,20 +151,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- Debian packages are no longer built. LinOTP is only released as a container image. The existing
+  3.4 Debian packages stay available.
+- Legacy selfservice user interface removed
 - Selfservice policies removed, as these features are no longer available after the removal of the legacy selfservice: `enrollU2F`, `getotp`, `max_count_dpw`, `max_count_hotp`, `max_count_totp`, `show_landing_page`. An existing policy that lists one of these actions should be cleaned up, as saving it again fails the policy action validation
 - webprovisionGOOGLE and webprovisionGOOGLEtime policies are removed and migrated to enrollHMAC and enrollTOTP respectively
 - OATHTokenSupport config item is removed, as "OATH webprovision" is no longer available after the removal of the legacy selfservice
 - `userservice/webprovision` endpoint is removed, as it was only used by the removed legacy selfservice
 - `userservice/getmultiotp` endpoint is removed, as it was only used by the removed legacy selfservice
-- Legacy selfservice user interface removed
 - The file based imprint of the selfservice (`/etc/linotp/imprint/<realm>.imprint`) is removed. Use the selfservice policy `imprint_url` to link to an imprint page instead
 - Unsupported smartcard leftovers are removed that never went into production: the `sopin` parameter of `/admin/setPin` and the `setSCPIN` admin policy. An existing policy that lists `setSCPIN` has no effect and should be cleaned up, as saving it again fails the policy action validation
+- The `DEBUG` configuration setting has been removed. To enable the Flask debugger, use the `FLASK_DEBUG` environment variable.
 
 ### Deprecated
 
 - The `detail.googleurl` property in the `userservice/enroll` response will be removed in a future major release. Please update your integrations to use `detail.enrollment_url` instead.
 - The `FLASK_ENV` environment variable is deprecated. Please use `LINOTP_CONFIG` to select the configuration environment instead.
-- The `DEBUG` configuration setting has been removed. To enable the Flask debugger, use the `FLASK_DEBUG` environment variable.
 
 ### Fixed
 
@@ -235,7 +234,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - timestamp rounding error in challenge signature verifcation when running LinOTP against MySQL 8 database
 
-## [3.4.1-1] - 2025-03-05
+## [3.4.2-1] - 2025-03-05
 
 ### Fixed
 
