@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [4.0.1-dev0] - UNRELEASED
 
+### Fixed
+
+- Failed container healthchecks only count 180 seconds after the container starts, instead of 10
+  seconds. On slow or emulated hosts LinOTP needs more time to boot. The container is still reported
+  healthy as soon as the first check passes.
+
 ## [4.0.0] - 2026-11-20
 
 ### Upgrade notes
