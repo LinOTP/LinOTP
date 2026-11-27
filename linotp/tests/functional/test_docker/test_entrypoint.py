@@ -208,3 +208,20 @@ class TestDockerLinotpEntrypoint:
         # Check that env failure is captured
         assert f"{unset_env}" in stderr.splitlines()[-1], stderr
         assert result.returncode == 1, stderr
+
+    @pytest.mark.parametrize(
+        "entry_point_args", ["init database", "admin fix-db-encoding"]
+    )
+    def test_failing_cli_command_makes_container_exit_non_zero(
+        self, setup_env, entry_point_args
+    ):
+        """Ensure a failing CLI command passes its exit code to the container"""
+        result = self.run_entrypoint_script(
+            mock_commands=[
+                MOCK_DOAS,
+                self.get_mocked_linotp_command(entry_point_args, fail_exit_code=3),
+            ],
+            entry_point_args=entry_point_args,
+        )
+
+        assert result.returncode == 3, result.stderr
