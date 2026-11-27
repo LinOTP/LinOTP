@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Failed container healthchecks only count 180 seconds after the container starts, instead of 10
   seconds. On slow or emulated hosts LinOTP needs more time to boot. The container is still reported
   healthy as soon as the first check passes.
+- `linotp init database` migrates databases from LinOTP 2.x (model version below 3.1.0.0) on
+  MySQL/MariaDB and PostgreSQL again. On MySQL/MariaDB, latin1 tables and their data are converted
+  to utf8.
+- `linotp admin fix-db-encoding` persists the converted data instead of only reporting success.
+- The container entrypoint exits with the non-zero exit code of a failing CLI command, for example
+  `linotp init database`, instead of exiting with 0.
 
 ## [4.0.0] - 2026-11-20
 
