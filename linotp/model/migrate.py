@@ -796,6 +796,14 @@ class Migration:
         # security module which we can use to run the decrypt and encrypt
         # methods
 
+        # `create_app()` does not set up the security provider for CLI commands
+        # like `linotp init database`, so we do it here if it is missing
+
+        if current_app.security_provider is None:
+            from linotp.app import init_security_provider  # noqa PLC0415
+
+            init_security_provider()
+
         sec_provider = current_app.security_provider
         sec_module = sec_provider.security_modules[sec_provider.activeOne]
 
