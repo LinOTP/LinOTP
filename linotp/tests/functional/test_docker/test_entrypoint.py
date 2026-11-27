@@ -22,8 +22,10 @@ class TestDockerLinotpEntrypoint:
     @staticmethod
     def get_mocked_linotp_command(
         fail_commands: str | list[str] | None = None,
+        fail_exit_code: int = 1,
     ) -> str:
-        """Get a mocked linotp command that can fail on given fail_commands"""
+        """Get a mocked linotp command that fails on given fail_commands
+        with fail_exit_code"""
         if fail_commands is None:
             fail_commands = []
         elif isinstance(fail_commands, str):
@@ -43,7 +45,7 @@ class TestDockerLinotpEntrypoint:
             for fail_command in "${{FAIL_COMMANDS[@]}}"; do
                 if [[ "$@" == *"$fail_command"* ]]; then
                     echo >&2 "failed on: $fail_command"
-                    exit 1  # Simulate failure
+                    return {fail_exit_code}  # Simulate failure
                 fi
             done
             return 0
