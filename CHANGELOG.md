@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [4.0.1-dev0] - UNRELEASED
 
+### Added
+
+- The container accepts `--with-bootstrap` and `--with-migrations` together, in any order. The
+  bootstrap runs first, then the database migrations.
+
 ### Fixed
 
 - Failed container healthchecks only count 180 seconds after the container starts, instead of 10
