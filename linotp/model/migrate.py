@@ -218,7 +218,7 @@ class MYSQL_Migration:
         :param command: the raw sql command
         :return: the sqlalchemy result (proxy)
         """
-        with self.engine.connect() as connection:
+        with self.engine.begin() as connection:
             return connection.execute(text(command))
 
     # --------------------------------------------------------------------- --
@@ -232,7 +232,7 @@ class MYSQL_Migration:
         :param table: the table name
         """
         with self.engine.connect() as connection:
-            results = connection.execute(f"SHOW CREATE TABLE {table};")
+            results = connection.execute(text(f"SHOW CREATE TABLE {table};"))
             return results.fetchone()[1]
 
     def _update_schema(self, table: str) -> Any:
@@ -240,9 +240,9 @@ class MYSQL_Migration:
 
         :param table: the table name
         """
-        with self.engine.connect() as connection:
+        with self.engine.begin() as connection:
             return connection.execute(
-                f"ALTER TABLE {table} CONVERT TO CHARACTER SET utf8mb4;"
+                text(f"ALTER TABLE {table} CONVERT TO CHARACTER SET utf8mb4;")
             )
 
     def _get_tables(self) -> Any:
@@ -251,7 +251,7 @@ class MYSQL_Migration:
         :yield: list of tables in database
         """
         with self.engine.connect() as connection:
-            for result in connection.execute("show tables;"):
+            for result in connection.execute(text("show tables;")):
                 yield result[0]
 
     def migrate_schema(self) -> list:
@@ -795,6 +795,14 @@ class Migration:
         # For re-encryption we get from the security provider the current
         # security module which we can use to run the decrypt and encrypt
         # methods
+
+        # `create_app()` does not set up the security provider for CLI commands
+        # like `linotp init database`, so we do it here if it is missing
+
+        if current_app.security_provider is None:
+            from linotp.app import init_security_provider  # noqa PLC0415
+
+            init_security_provider()
 
         sec_provider = current_app.security_provider
         sec_module = sec_provider.security_modules[sec_provider.activeOne]

@@ -38,11 +38,12 @@ from sqlalchemy import create_engine, inspect
 
 import linotp.cli.init_cmd as c
 from linotp import __version__
-from linotp.app import LinOTPApp
+from linotp.app import LinOTPApp, create_app
 from linotp.cli import Echo, get_backup_filename, main
 from linotp.lib.security.default import DefaultSecurityModule
 from linotp.model import db, init_db_tables, setup_db
 from linotp.model.config import Config
+from linotp.model.migrate import Migration
 from linotp.model.token import Token
 
 
@@ -872,3 +873,45 @@ def test_version(app, runner):
     cmd_result = runner.invoke(main, ["--version"])
 
     assert cmd_result.output.split() == ["LinOTP", __version__]
+
+
+def test_init_database_migrates_pre_3_1_database_in_cli_mode(base_app, monkeypatch):
+    """The 3.1.0.0 migration step needs the security provider.
+
+    `create_app()` does not initialise it for `linotp init` commands, so the
+    app must be built the way the CLI builds it: not in testing mode and with
+    `LINOTP_CMD=init`.
+    """
+    # GIVEN a database at a model version below the padding migration
+    with base_app.app_context():
+        db.session.query(Config).filter_by(Key=Migration.db_model_key).delete()
+        db.session.add(Config(Key=Migration.db_model_key, Value="3.0.0.0"))
+        db.session.add(Config(Key="linotp.Config", Value="2021-08-25 11:26:13"))
+        db.session.commit()
+        db.session.remove()
+
+    # AND an app built as `linotp init database` builds it
+    monkeypatch.setenv("LINOTP_CMD", "init")
+    cli_config = {
+        key: base_app.config[key]
+        for key in (
+            "DATABASE_URI",
+            "AUDIT_DATABASE_URI",
+            "ROOT_DIR",
+            "CACHE_DIR",
+            "LOG_FILE_DIR",
+            "AUDIT_PUBLIC_KEY_FILE",
+            "AUDIT_PRIVATE_KEY_FILE",
+            "SECRET_FILE",
+        )
+    }
+    cli_config["TESTING"] = False
+    cli_app = create_app("testing", cli_config)
+
+    # WHEN `linotp init database` runs
+    result = cli_app.test_cli_runner().invoke(main, ["init", "database"])
+
+    # THEN it succeeds and the model is migrated to the current version
+    assert result.exit_code == 0, result.output
+    with cli_app.app_context():
+        assert Migration.is_db_model_current()

@@ -180,8 +180,11 @@ else
         ;;
     *)
         # Execute LinOTP CLI command
-        if ! linotp "$@"; then
-            log "Error invoking LinOTP (exit code $?)"
+        exit_code=0
+        linotp "$@" || exit_code=$?
+        if [[ "$exit_code" -ne 0 ]]; then
+            log "Error invoking LinOTP (exit code $exit_code)"
+            exit "$exit_code"
         fi
         ;;
     esac
