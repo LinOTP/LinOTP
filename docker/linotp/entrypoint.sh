@@ -177,6 +177,11 @@ else
             case "$arg" in
             --with-bootstrap) with_bootstrap=true ;;
             --with-migrations) with_migrations=true ;;
+            *)
+                log "Unknown startup flag: $arg"
+                log "Supported flags: --with-bootstrap, --with-migrations"
+                exit 2
+                ;;
             esac
         done
         if $with_bootstrap; then
