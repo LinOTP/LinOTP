@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.1-dev0] - UNRELEASED
+
+### Fixed
+
+- Failed container healthchecks only count 180 seconds after the container starts, instead of 10
+  seconds. On slow or emulated hosts LinOTP needs more time to boot. The container is still reported
+  healthy as soon as the first check passes.
+
 ## [4.0.0] - 2026-11-20
 
 ### Upgrade notes
@@ -79,7 +87,7 @@ Check these points before upgrading from 3.4. The entries below describe each ch
   - Offline mode support for FIDO2 tokens.
 - Unhandled errors are now logged with a traceback and returned in the response
 - Manage-UI shows info-box (success/error) for operation `Set PIN`
-- The *Check Policy* dialog in the Manage-UI tells the administrator why a check could not be answered, e.g. when the request was rejected or the server did not respond
+- The _Check Policy_ dialog in the Manage-UI tells the administrator why a check could not be answered, e.g. when the request was rejected or the server did not respond
 - Caching of UserInfo per request to decrease request time of e.g. `/validate/check` to about half
 - A new `setOCRAPIN` admin policy is introduced that works exactly like `setMOTPPIN` and can only be used for ocra2 tokens
 - Activation challenges for QR and Push tokens can be triggered by users via `/userservice/activate_init`.
@@ -170,7 +178,7 @@ Check these points before upgrading from 3.4. The entries below describe each ch
 
 ### Fixed
 
-- The *Check Policy* dialog in the Manage-UI uses standard json formatting of the matching policy now: it is no longer broken apart at the commas inside a value, and long values wrap instead of horizontally scrolling the dialog.
+- The _Check Policy_ dialog in the Manage-UI uses standard json formatting of the matching policy now: it is no longer broken apart at the commas inside a value, and long values wrap instead of horizontally scrolling the dialog.
 - Filter audit trail by token type
 - Don't reject empty string as `pin` when `otp_pin_contents=+`
 - To set the motp pin via `/admin/setPin`, the admin policy `setMOTPPIN` is sufficient

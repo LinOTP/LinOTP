@@ -129,7 +129,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 ###############################################################################
 FROM base AS prod
 
-HEALTHCHECK --interval=20s --timeout=5s --retries=3 --start-period=10s \
+HEALTHCHECK --interval=20s --timeout=5s --retries=3 --start-period=180s \
     CMD curl -sfL http://localhost:5000/healthcheck/status || exit 1
 
 # Default LinOTP runtime configuration
