@@ -169,13 +169,22 @@ if [[ -z "${1-}" ]]; then
     start_linotp
 else
     case "$1" in
-    --with-bootstrap)
-        # run in production mode with bootstrap
-        bootstrap_linotp
-        start_linotp
-        ;;
-    --with-migrations)
-        initdb_linotp
+    --with-bootstrap | --with-migrations)
+        # Startup flags can be combined in any order. Bootstrap runs first.
+        with_bootstrap=false
+        with_migrations=false
+        for arg in "$@"; do
+            case "$arg" in
+            --with-bootstrap) with_bootstrap=true ;;
+            --with-migrations) with_migrations=true ;;
+            esac
+        done
+        if $with_bootstrap; then
+            bootstrap_linotp
+        fi
+        if $with_migrations; then
+            initdb_linotp
+        fi
         start_linotp
         ;;
     *)
