@@ -210,6 +210,59 @@ class TestDockerLinotpEntrypoint:
         assert result.returncode == 1, stderr
 
     @pytest.mark.parametrize(
+        "entry_point_args",
+        [
+            "--with-bootstrap --with-migrations",
+            "--with-migrations --with-bootstrap",
+        ],
+    )
+    def test_entrypoint_with_bootstrap_and_migrations(
+        self, setup_env, entry_point_args
+    ):
+        """Ensure --with-bootstrap and --with-migrations run together in any order"""
+        result = self.run_entrypoint_script(
+            mock_commands=[
+                MOCK_DOAS,
+                MOCK_GUNICORN,
+                self.get_mocked_linotp_command(),
+            ],
+            entry_point_args=entry_point_args,
+        )
+        stderr = result.stderr
+
+        assert "Bootstrapping done" in stderr, stderr
+        assert self.linotp_root.joinpath("bootstrapped").exists()
+        assert "Initializing LinOTP's database" in stderr, stderr
+        assert result.stdout.count("Mocked gunicorn") == 1, result.stdout
+        assert result.returncode == 0, stderr
+
+    @pytest.mark.parametrize(
+        "entry_point_args",
+        [
+            "--with-bootstrap --with-migratons",
+            "--with-migrations --with-bootstrp",
+        ],
+    )
+    def test_entrypoint_rejects_unknown_startup_flag(self, setup_env, entry_point_args):
+        """Ensure a misspelled startup flag stops the container before any action"""
+        result = self.run_entrypoint_script(
+            mock_commands=[
+                MOCK_DOAS,
+                MOCK_GUNICORN,
+                self.get_mocked_linotp_command(),
+            ],
+            entry_point_args=entry_point_args,
+        )
+        stderr = result.stderr
+
+        assert "Unknown startup flag" in stderr, stderr
+        assert "Bootstrapping LinOTP" not in stderr, stderr
+        assert "Initializing LinOTP's database" not in stderr, stderr
+        assert not self.linotp_root.joinpath("bootstrapped").exists()
+        assert "Mocked gunicorn" not in result.stdout, result.stdout
+        assert result.returncode == 2, stderr
+
+    @pytest.mark.parametrize(
         "entry_point_args", ["init database", "admin fix-db-encoding"]
     )
     def test_failing_cli_command_makes_container_exit_non_zero(
