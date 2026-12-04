@@ -104,42 +104,10 @@ build-image:
     - export BUILD_IMAGE_TAG="$DOCKER_TEST_IMG_IMAGE_TAG"
     - !reference [.build-image-buildx, script]
 
+# The shared container_scanning job comes from linotp-container-ci-build.yml
+# and runs in the build stage there. linotp keeps it in the test stage.
 container_scanning:
-  image:
-    name: docker.io/aquasec/trivy:$TRIVY_IMAGE_VERSION
-    entrypoint: [""]
-  needs: ["build-image"]
-  variables:
-    # SEVERITIES: CRITICAL,HIGH
-    GIT_STRATEGY: none
-    TRIVY_USERNAME: "$CI_REGISTRY_USER"
-    TRIVY_PASSWORD: "$CI_REGISTRY_PASSWORD"
-    TRIVY_AUTH_URL: "$CI_REGISTRY"
-    FULL_IMAGE_NAME: $DOCKER_IMAGE_TAG
-  script:
-    - trivy --version
-    # cache cleanup is needed when scanning images with the same tags, it does not remove the database
-    - time trivy clean --all
-    # update vulnerabilities db
-    - time trivy image --download-db-only --no-progress --cache-dir .trivycache/
-    # Builds report and puts it in the default workdir $CI_PROJECT_DIR, so `artifacts:` can take it from there
-    - time trivy image --scanners vuln --exit-code 0 --cache-dir .trivycache/ --no-progress --format template --template "@/contrib/gitlab.tpl"
-      --output "$CI_PROJECT_DIR/gl-container-scanning-report.json" "$FULL_IMAGE_NAME"
-    # Prints full report
-    - time trivy image --scanners vuln --exit-code 0 --cache-dir .trivycache/ --no-progress "$FULL_IMAGE_NAME"
-    - time trivy image --scanners vuln --exit-code 1 --cache-dir .trivycache/ ${SEVERITIES:+--severity ${SEVERITIES}} --ignore-unfixed --no-progress "$FULL_IMAGE_NAME"
-  cache:
-    paths:
-      - .trivycache/
-  # Enables https://docs.gitlab.com/ee/user/application_security/container_scanning/ (Container Scanning report is available on GitLab EE Ultimate or GitLab.com Gold)
-  artifacts:
-    when: always
-    expose_as: container_scanning
-    paths:
-      - $CI_PROJECT_DIR/gl-container-scanning-report.json
-    expire_in: 2 weeks
-    reports:
-      container_scanning: gl-container-scanning-report.json
+  stage: test
 
 secret_detection:
   needs: []
