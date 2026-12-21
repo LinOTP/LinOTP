@@ -37,6 +37,7 @@ The easiest way to get started is using Docker Compose, which will set up
 LinOTP with a PostgreSQL database:
 
 ```terminal
+cd docker
 docker compose up
 ```
 
